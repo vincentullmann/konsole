@@ -367,6 +367,16 @@
             </widget>
            </item>
            <item>
+            <widget class="QCheckBox" name="kcfg_AutomaticTabIcons">
+             <property name="toolTip">
+              <string>Show the icon of the program running in a tab, from the icon theme or the program's installed application</string>
+             </property>
+             <property name="text">
+              <string>Show automatic icons for running programs</string>
+             </property>
+            </widget>
+           </item>
+           <item>
             <widget class="QCheckBox" name="kcfg_ShowContainerTabColor">
              <property name="toolTip">
               <string>When running inside a container (e.g. Distrobox or Toolbox), color-code the tab with a container-specific color</string>

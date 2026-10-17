@@ -123,6 +123,44 @@
     </widget>
    </item>
    <item row="3" column="0">
+    <widget class="QLabel" name="label_5">
+     <property name="text">
+      <string>Tab &amp;Icon:</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+     </property>
+     <property name="buddy">
+      <cstring>tabIconButton</cstring>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="1">
+    <layout class="QHBoxLayout" name="tabIconLayout">
+     <item>
+      <widget class="KIconButton" name="tabIconButton">
+       <property name="toolTip">
+        <string>Icon shown on the tab for every pane of this tab</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="resetTabIconButton">
+       <property name="toolTip">
+        <string>Reset the tab icon</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="tabIconSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item row="4" column="0">
     <widget class="QLabel" name="label_4">
      <property name="text">
       <string>&amp;Activity Tab Color:</string>
@@ -135,7 +173,7 @@
      </property>
     </widget>
    </item>
-   <item row="3" column="1">
+   <item row="4" column="1">
     <widget class="KColorCombo" name="tabActivityColorCombo">
      <property name="editable">
       <bool>false</bool>
@@ -154,6 +192,11 @@
    <header>kcolorcombo.h</header>
   </customwidget>
   <customwidget>
+   <class>KIconButton</class>
+   <extends>QPushButton</extends>
+   <header>kiconbutton.h</header>
+  </customwidget>
+  <customwidget>
    <class>Konsole::TabTitleFormatButton</class>
    <extends>QPushButton</extends>
    <header>widgets/TabTitleFormatButton.h</header>
@@ -165,6 +208,8 @@
   <tabstop>remoteTabTitleEdit</tabstop>
   <tabstop>remoteTabTitleFormatButton</tabstop>
   <tabstop>tabColorCombo</tabstop>
+  <tabstop>tabIconButton</tabstop>
+  <tabstop>resetTabIconButton</tabstop>
   <tabstop>tabActivityColorCombo</tabstop>
  </tabstops>
  <resources/>

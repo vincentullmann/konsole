@@ -82,6 +82,8 @@
 #include "widgets/ViewContainer.h"
 #include "widgets/ViewSplitter.h"
 
+#include "AutomaticIconFinder.h"
+#include "KonsoleSettings.h"
 #include "SessionGroup.h"
 #include "SessionManager.h"
 
@@ -105,8 +107,8 @@ SessionController::SessionController(Session *sessionParam, TerminalDisplay *vie
     , KXMLGUIClient()
     , _copyToGroup(nullptr)
     , _profileList(nullptr)
-    , _sessionIcon(QIcon())
-    , _sessionIconName(QString())
+    , _paneIcon(QIcon())
+    , _paneIconName(QString())
     , _searchFilter(nullptr)
     , _urlFilter(nullptr)
     , _fileFilter(nullptr)
@@ -201,6 +203,8 @@ SessionController::SessionController(Session *sessionParam, TerminalDisplay *vie
 
     // update the title when the session starts
     connect(session(), &Konsole::Session::started, this, &Konsole::SessionController::snapshot);
+
+    connect(KonsoleSettings::self(), &KonsoleSettings::configChanged, this, &Konsole::SessionController::updateAutomaticIcon);
 
     // listen for output changes to set activity flag
     connect(session()->emulation(), &Konsole::Emulation::outputChanged, this, &Konsole::SessionController::fireActivity);
@@ -394,7 +398,7 @@ void SessionController::snapshot()
     }
 
     // do not forget icon
-    updateSessionIcon();
+    updateAutomaticIcon();
 }
 
 QString SessionController::currentDir() const
@@ -1091,6 +1095,7 @@ void SessionController::renameSession()
     const QString sessionRemoteTabTitleFormat = session()->tabTitleFormat(Session::RemoteTabTitle);
     const QColor sessionTabColor = session()->color();
     const QColor sessionActivityTabColor = session()->activityColor();
+    const QString sessionIconName = session()->manualIconName();
 
     auto *dialog = new RenameTabDialog(QApplication::activeWindow());
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -1099,6 +1104,7 @@ void SessionController::renameSession()
     dialog->setRemoteTabTitleText(sessionRemoteTabTitleFormat);
     dialog->setColor(sessionTabColor);
     dialog->setActivityColor(sessionActivityTabColor);
+    dialog->setIconName(sessionIconName);
 
     if (session()->isRemote()) {
         dialog->focusRemoteTabTitleText();
@@ -1111,6 +1117,14 @@ void SessionController::renameSession()
         const QString remoteTabTitle = dialog->remoteTabTitleText();
         const QColor tabColor = dialog->color();
         const QColor tabActivityColor = dialog->activityColor();
+        const QString iconName = dialog->iconName();
+
+        // Tab Color and Tab Icon are tab-level settings, so they go to every Pane of the tab
+        TabbedViewContainer *container = nullptr;
+        for (QWidget *widget = view(); widget != nullptr && container == nullptr; widget = widget->parentWidget()) {
+            container = qobject_cast<TabbedViewContainer *>(widget);
+        }
+        const int tabIndex = container != nullptr ? container->indexOf(ViewSplitter::parentSplitterForDisplay(view())->getToplevelSplitter()) : -1;
 
         if (tabTitle != sessionLocalTabTitleFormat) {
             session()->setTabTitleFormat(Session::LocalTabTitle, tabTitle);
@@ -1126,18 +1140,21 @@ void SessionController::renameSession()
         }
 
         if (tabColor != sessionTabColor) {
-            // The Tab Color is a tab-level setting, so it goes to every Pane of the tab
-            TabbedViewContainer *container = nullptr;
-            for (QWidget *widget = view(); widget != nullptr && container == nullptr; widget = widget->parentWidget()) {
-                container = qobject_cast<TabbedViewContainer *>(widget);
-            }
             if (container != nullptr) {
-                container->setTabColor(container->indexOf(ViewSplitter::parentSplitterForDisplay(view())->getToplevelSplitter()), tabColor);
+                container->setTabColor(tabIndex, tabColor);
             } else {
                 session()->setColor(tabColor);
                 Q_EMIT tabColoredByUser(true);
             }
             snapshot();
+        }
+
+        if (iconName != sessionIconName) {
+            if (container != nullptr) {
+                container->setManualTabIcon(tabIndex, iconName);
+            } else {
+                session()->setManualIconName(iconName);
+            }
         }
 
         if (tabActivityColor != sessionActivityTabColor) {
@@ -1970,18 +1987,39 @@ void SessionController::monitorProcessFinish(bool monitor)
 {
     _monitorProcessFinish = monitor;
 }
-void SessionController::updateSessionIcon()
+void SessionController::updatePaneIcon()
 {
-    // If the default profile icon is being used, don't put it on the tab
-    // Only show the icon if the user specifically chose one
-    if (session()->iconName() == QStringLiteral("utilities-terminal")) {
-        _sessionIconName = QString();
-    } else {
-        _sessionIconName = session()->iconName();
+    const QString iconName = resolveTabIcon(iconSources());
+    if (iconName != _paneIconName) {
+        _paneIconName = iconName;
+        _paneIcon = iconFromName(iconName);
+        setIcon(_paneIcon);
     }
-    _sessionIcon = QIcon::fromTheme(_sessionIconName);
+}
 
-    setIcon(_sessionIcon);
+void SessionController::updateAutomaticIcon()
+{
+    // Back at the shell prompt there is no running program, so no Automatic Icon
+    if (KonsoleSettings::automaticTabIcons() && session()->isForegroundProcessActive()) {
+        _automaticIconName = AutomaticIconFinder::instance()->iconFor(session()->foregroundProcessName());
+    } else {
+        _automaticIconName.clear();
+    }
+    updatePaneIcon();
+}
+
+TabIconSources SessionController::iconSources() const
+{
+    TabIconSources sources;
+    sources.manual = session()->manualIconName();
+    sources.automatic = _automaticIconName;
+    sources.profile = session()->iconName();
+    return sources;
+}
+
+QString SessionController::paneIconName() const
+{
+    return _paneIconName;
 }
 
 void SessionController::updateReadOnlyActionStates()
@@ -2062,10 +2100,7 @@ bool SessionController::isCopyInputActive() const
 
 void SessionController::sessionAttributeChanged()
 {
-    if (_sessionIconName != session()->iconName()) {
-        qCDebug(KonsoleDebug) << "sessionAttributeChanged: TP 1.1";
-        updateSessionIcon();
-    }
+    updatePaneIcon();
 
     QString title = session()->title(Session::DisplayedTitleRole);
 

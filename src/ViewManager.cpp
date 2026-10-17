@@ -836,11 +836,12 @@ void ViewManager::splitView(Qt::Orientation orientation, bool fromNextTab)
         const QString directory = profile->startInCurrentSessionDir() ? activeSession->currentWorkingDirectory() : QString();
         auto *session = createSession(profile, directory);
 
-        // A split-off Pane keeps the Manual Pane Color, so the Tab Color stays uniform
+        // A split-off Pane keeps the Manual Pane Color and Icon, so the Tab Color stays uniform
         if (activeSession->isTabColorSetByUser()) {
             session->tabColorSetByUser(true);
             session->setColor(activeSession->color());
         }
+        session->setManualIconName(activeSession->manualIconName());
 
         focused = terminalDisplay = createView(session);
         Q_EMIT activeViewChanged(activeViewController());

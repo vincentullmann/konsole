@@ -23,6 +23,7 @@
 #include "Enumeration.h"
 #include "Session.h"
 #include "SessionDisplayConnection.h"
+#include "TabIconResolver.h"
 #include "ViewProperties.h"
 #include "konsoleprivate_export.h"
 
@@ -145,6 +146,11 @@ public:
     bool isKonsolePart() const;
     bool isReadOnly() const;
     bool isCopyInputActive() const;
+
+    /** The Pane Icon sources of this Pane: its Manual, Automatic and profile icon */
+    TabIconSources iconSources() const;
+    /** The resolved Pane Icon name, matching icon() */
+    QString paneIconName() const;
 
     /* Set/reset selection mode */
     void setSelectMode(bool mode);
@@ -364,7 +370,9 @@ private:
     void listenForScreenWindowUpdates();
 
 private:
-    void updateSessionIcon();
+    void updatePaneIcon();
+    /** Looks up the Automatic Icon of the running program, if Automatic Icons are on */
+    void updateAutomaticIcon();
     void updateReadOnlyActionStates();
     void appendHamburgerMenuIfNeeded(QMenu *menu);
 
@@ -374,8 +382,9 @@ private:
 
     ProfileList *_profileList;
 
-    QIcon _sessionIcon;
-    QString _sessionIconName;
+    QIcon _paneIcon;
+    QString _paneIconName;
+    QString _automaticIconName;
 
     RegExpFilter *_searchFilter;
     UrlFilter *_urlFilter;

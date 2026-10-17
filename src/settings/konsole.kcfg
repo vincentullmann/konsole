@@ -212,6 +212,11 @@
       </choices>
       <default>Bar</default>
     </entry>
+    <entry name="AutomaticTabIcons" type="Bool">
+      <label>Show automatic icons for running programs</label>
+      <tooltip>Show the icon of the program running in a tab, from the icon theme or the program's installed application</tooltip>
+      <default>false</default>
+    </entry>
     <entry name="ShowContainerTabColor" type="Bool">
       <label>Color-code tab when running inside a container</label>
       <tooltip>When running inside a container (e.g. Distrobox or Toolbox), color-code the tab with a container-specific color</tooltip>

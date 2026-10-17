@@ -369,6 +369,14 @@ public:
     /** Returns the name of the icon associated with this session. */
     QString iconName() const;
 
+    /**
+     * Sets the Manual Pane Icon: an icon theme name or an image file path,
+     * set by the user or by OSC 32. The most recent one wins. An empty name clears it.
+     */
+    void setManualIconName(const QString &iconName);
+    /** Returns the Manual Pane Icon, or an empty string if none is set */
+    QString manualIconName() const;
+
     /** Return URL for the session. */
     QUrl getUrl();
 
@@ -847,6 +855,13 @@ public Q_SLOTS:
     Q_SCRIPTABLE QString tabColor() const;
     Q_SCRIPTABLE void setTabColor(const QString &colorName);
 
+    /**
+     * Sets/gets the session's Manual Pane Icon (an icon theme name or an image
+     * file path). Setting an empty name clears it.
+     */
+    Q_SCRIPTABLE QString tabIcon() const;
+    Q_SCRIPTABLE void setTabIcon(const QString &iconName);
+
 Q_SIGNALS:
 
     /** Emitted when the terminal process starts. */
@@ -1075,6 +1090,7 @@ private:
     int _badgeTransparency = 180;
 
     QString _iconName = QString();
+    QString _manualIconName;
     QString _iconText = QString(); // not actually used
     bool _addToUtmp = true;
     bool _flowControlEnabled = true;

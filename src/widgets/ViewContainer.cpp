@@ -28,6 +28,7 @@
 #include <KActionCollection>
 #include <KColorScheme>
 #include <KColorUtils>
+#include <KIconDialog>
 #include <KLocalizedString>
 
 // Konsole
@@ -178,6 +179,20 @@ TabbedViewContainer::TabbedViewContainer(ViewManager *connectedViewManager, QWid
     });
     tabColorMenu->addAction(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:inmenu", "Reset"), this, [this] {
         resetTabColor(_contextMenuTabIndex);
+    });
+
+    auto tabIconMenu = _contextPopupMenu->addMenu(QIcon::fromTheme(QStringLiteral("preferences-desktop-icons")), i18nc("@title:menu", "Tab Icon"));
+    tabIconMenu->setObjectName(QStringLiteral("tab-icon"));
+    tabIconMenu->addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Choose Icon..."), this, [this] {
+        // The tab may move or close while the dialog is open
+        const QPointer<ViewSplitter> splitter = viewSplitterAt(_contextMenuTabIndex);
+        const QString iconName = KIconDialog::getIcon(KIconLoader::Desktop, KIconLoader::Application, false, 0, false, this);
+        if (!iconName.isEmpty() && splitter != nullptr) {
+            setManualTabIcon(indexOf(splitter), iconName);
+        }
+    });
+    tabIconMenu->addAction(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:inmenu", "Reset"), this, [this] {
+        setManualTabIcon(_contextMenuTabIndex, QString());
     });
 
     auto closeAction = _contextPopupMenu->addAction(QIcon::fromTheme(QStringLiteral("tab-close")), i18nc("@action:inmenu", "Close Tab"), this, [this] {
@@ -744,6 +759,14 @@ void TabbedViewContainer::setTabColor(int index, const QColor &color)
     }
 }
 
+void TabbedViewContainer::setManualTabIcon(int index, const QString &iconName)
+{
+    const auto panes = paneSessions(index);
+    for (Session *session : panes) {
+        session->setManualIconName(iconName);
+    }
+}
+
 void TabbedViewContainer::resetTabColor(int index)
 {
     const auto panes = paneSessions(index);
@@ -826,45 +849,37 @@ void TabbedViewContainer::updateIcon(ViewProperties *item)
     auto controller = qobject_cast<SessionController *>(item);
     auto topLevelSplitter = topLevelSplitterForDisplay(controller->view());
     const int index = indexOf(topLevelSplitter);
+    // The Tab Icon is the Active Pane's icon, whichever Pane asked for the update
+    if (auto *activeDisplay = topLevelSplitter->activeTerminalDisplay()) {
+        controller = activeDisplay->sessionController();
+    }
     const auto &state = _tabIconState[topLevelSplitter];
 
-    // Tab icon priority (from highest to lowest):
+    // Tab-wide overlays shown instead of the Pane Icon:
     //
-    // 1. Latest Notification
-    //    - Inactive tab: Latest notification from any view in a tab. Removed
+    // - Latest Notification
+    //    - Inactive tab: Latest notification from any Pane in a tab. Removed
     //      when tab is activated.
-    //    - Active tab: Latest notification from focused view. Removed when
+    //    - Active tab: Latest notification from the focused Pane. Removed when
     //      focus changes or when the Session clears its notifications
-    // 2. Copy input or read-only indicator when all views in the tab have
-    //    the status
-    // 3. Active view icon
-
-    QIcon icon = item->icon();
-    if (state.notification != Session::NoNotification) {
-        switch (state.notification) {
-        case Session::Bell: {
-            auto session = controller->session();
-            auto profilePtr = SessionManager::instance()->sessionProfile(session);
-            if (profilePtr->property<int>(Profile::BellMode) != Enum::NoBell) {
-                icon = QIcon::fromTheme(QLatin1String("notifications"));
-            }
-        } break;
-        case Session::Activity:
-            icon = QIcon::fromTheme(QLatin1String("dialog-information"));
-            break;
-        case Session::Silence:
-            icon = QIcon::fromTheme(QLatin1String("system-suspend"));
-            break;
-        default:
-            break;
+    // - Copy input or read-only indicator when all Panes in the tab have
+    //   the status
+    TabIconSources sources = controller->iconSources();
+    if (state.notification == Session::Bell) {
+        // A silent bell shows no overlay at all, and hides the others too
+        auto profilePtr = SessionManager::instance()->sessionProfile(controller->session());
+        if (profilePtr->property<int>(Profile::BellMode) != Enum::NoBell) {
+            sources.notification = Session::Bell;
         }
-    } else if (state.broadcast) {
-        icon = QIcon::fromTheme(QLatin1String("irc-voice"));
-    } else if (state.readOnly) {
-        icon = QIcon::fromTheme(QLatin1String("object-locked"));
+    } else {
+        sources.notification = state.notification;
+        sources.broadcast = state.broadcast;
+        sources.readOnly = state.readOnly;
     }
 
-    if (tabIcon(index).name() != icon.name()) {
+    const QString iconName = resolveTabIcon(sources);
+    const QIcon icon = iconName == controller->paneIconName() ? controller->icon() : iconFromName(iconName);
+    if (tabIcon(index).cacheKey() != icon.cacheKey()) {
         setTabIcon(index, icon);
     }
 }

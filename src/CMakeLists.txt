@@ -182,6 +182,7 @@ target_sources(konsoleprivate PRIVATE
     profile/ProfileModel.cpp
 
     ${sessionadaptors_SRCS}
+    session/AutomaticIconFinder.cpp
     session/Session.cpp
     session/SessionController.cpp
     session/SessionDisplayConnection.cpp
@@ -189,6 +190,7 @@ target_sources(konsoleprivate PRIVATE
     session/SessionListModel.cpp
     session/SessionManager.cpp
     session/SessionTask.cpp
+    session/TabIconResolver.cpp
 
     widgets/TerminalDisplayAccessible.cpp
     widgets/TerminalHeaderBar.cpp
@@ -264,6 +266,7 @@ target_link_libraries(konsoleprivate
         KF6::NewStuffCore
         KF6::NewStuffWidgets
         KF6::Notifications
+        KF6::Service
         KF6::TextWidgets
         KF6::WindowSystem
         Qt::Multimedia

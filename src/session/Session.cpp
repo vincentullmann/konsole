@@ -693,12 +693,9 @@ void Session::setSessionAttribute(int what, const QString &caption)
        It is from a commit from 2004 c20973eca8776f9b4f15bee5fdcb5a3205aa69de
      */
     // change icon via \033]32;Icon\007
+    // An icon set by escape sequence counts as Manual, like the user's pick
     if (what == SessionIcon) {
-        if (_iconName != caption) {
-            _iconName = caption;
-
-            modified = true;
-        }
+        setManualIconName(caption);
     }
 
     if (what == SessionColor) {
@@ -1533,6 +1530,19 @@ QString Session::iconName() const
     return _iconName;
 }
 
+void Session::setManualIconName(const QString &iconName)
+{
+    if (iconName != _manualIconName) {
+        _manualIconName = iconName;
+        Q_EMIT sessionAttributeChanged();
+    }
+}
+
+QString Session::manualIconName() const
+{
+    return _manualIconName;
+}
+
 QString Session::iconText() const
 {
     return _iconText;
@@ -2198,6 +2208,7 @@ void Session::saveSession(KConfigGroup &group)
     group.writeEntry("RemoteTab", tabTitleFormat(RemoteTabTitle));
     group.writeEntry("TabColor", color().isValid() ? color().name(QColor::HexArgb) : QString());
     group.writeEntry("TabActivityColor", activityColor().isValid() ? activityColor().name(QColor::HexArgb) : QString());
+    group.writeEntry("TabIcon", manualIconName());
     group.writeEntry("SessionGuid", _uniqueIdentifier.toString());
     group.writeEntry("Encoding", QString::fromUtf8(codec()));
     
@@ -2233,6 +2244,7 @@ void Session::restoreSession(KConfigGroup &group)
     if (!value.isEmpty()) {
         setActivityColor(QColor(value));
     }
+    setManualIconName(group.readEntry("TabIcon", QString()));
     value = group.readEntry("SessionGuid");
     if (!value.isEmpty()) {
         _uniqueIdentifier = QUuid(value);
@@ -2427,6 +2439,16 @@ void Session::setTabColor(const QString &colorName)
 QString Session::tabColor() const
 {
     return _tabColor.name();
+}
+
+void Session::setTabIcon(const QString &iconName)
+{
+    setManualIconName(iconName);
+}
+
+QString Session::tabIcon() const
+{
+    return manualIconName();
 }
 
 void Session::setActivityColor(const QColor &color)

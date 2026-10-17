@@ -36,6 +36,8 @@ public:
     void setColor(const QColor &);
     void setActivityColor(const QColor &);
     QColor activityColor() const;
+    void setIconName(const QString &);
+    QString iconName() const;
 
     void focusTabTitleText();
     void focusRemoteTabTitleText();

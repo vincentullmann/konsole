@@ -86,6 +86,8 @@ public:
     void setTabColor(int index, const QColor &color);
     /** Clears the Manual color of every Pane in the tab at @p index, so the container or profile color applies again */
     void resetTabColor(int index);
+    /** Sets @p iconName as the Manual Pane Icon of every Pane in the tab at @p index; an empty name clears it */
+    void setManualTabIcon(int index, const QString &iconName);
 
     /** Changes the active view to the next view */
     void activateNextView();

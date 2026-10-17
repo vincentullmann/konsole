@@ -40,6 +40,16 @@ ecm_add_test(
 )
 
 ecm_add_test(
+    AutomaticIconFinderTest.cpp
+    LINK_LIBRARIES konsoleprivate Qt::Test ${KONSOLE_TEST_LIBS}
+)
+
+ecm_add_test(
+    TabIconResolverTest.cpp
+    LINK_LIBRARIES konsoleprivate Qt::Test ${KONSOLE_TEST_LIBS}
+)
+
+ecm_add_test(
     ProcessInfoTest.cpp
     LINK_LIBRARIES konsoleprivate KF6::CoreAddons Qt::Test
 )

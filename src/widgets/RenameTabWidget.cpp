@@ -12,6 +12,7 @@
 
 // KF
 #include <KColorCombo>
+#include <KIconButton>
 
 // Qt
 #include <QColor>
@@ -43,6 +44,10 @@ RenameTabWidget::RenameTabWidget(QWidget *parent)
     connect(_ui->remoteTabTitleEdit, &QLineEdit::textChanged, this, &Konsole::RenameTabWidget::remoteTabTitleFormatChanged);
     connect(_ui->tabColorCombo, &KColorCombo::activated, this, &Konsole::RenameTabWidget::tabColorChanged);
     connect(_ui->tabActivityColorCombo, &KColorCombo::activated, this, &Konsole::RenameTabWidget::tabActivityColorChanged);
+
+    _ui->tabIconButton->setIconType(KIconLoader::Desktop, KIconLoader::Application);
+    _ui->resetTabIconButton->setIcon(QIcon::fromTheme(QStringLiteral("edit-reset")));
+    connect(_ui->resetTabIconButton, &QToolButton::clicked, _ui->tabIconButton, &KIconButton::resetIcon);
 
     _ui->tabTitleFormatButton->setContext(Session::LocalTabTitle);
     connect(_ui->tabTitleFormatButton, &Konsole::TabTitleFormatButton::dynamicElementSelected, this, &Konsole::RenameTabWidget::insertTabTitleText);
@@ -92,6 +97,20 @@ void RenameTabWidget::setActivityColor(const QColor &color)
     } else {
         _ui->tabActivityColorCombo->setColor(color);
     }
+}
+
+void RenameTabWidget::setIconName(const QString &iconName)
+{
+    if (iconName.isEmpty()) {
+        _ui->tabIconButton->resetIcon();
+    } else {
+        _ui->tabIconButton->setIcon(iconName);
+    }
+}
+
+QString RenameTabWidget::iconName() const
+{
+    return _ui->tabIconButton->icon();
 }
 
 QString RenameTabWidget::tabTitleText() const

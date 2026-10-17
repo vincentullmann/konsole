@@ -85,6 +85,16 @@ QString RenameTabDialog::remoteTabTitleText() const
     return _ui->renameTabWidget->remoteTabTitleText();
 }
 
+void RenameTabDialog::setIconName(const QString &iconName)
+{
+    _ui->renameTabWidget->setIconName(iconName);
+}
+
+QString RenameTabDialog::iconName() const
+{
+    return _ui->renameTabWidget->iconName();
+}
+
 QColor RenameTabDialog::color() const
 {
     return _ui->renameTabWidget->color();

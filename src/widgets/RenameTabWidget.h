@@ -31,10 +31,13 @@ public:
     QString remoteTabTitleText() const;
     QColor color() const;
     QColor activityColor() const;
+    /** The Manual icon: an icon theme name or an image file path, or empty for none */
+    QString iconName() const;
     void setTabTitleText(const QString &);
     void setRemoteTabTitleText(const QString &);
     void setColor(const QColor &);
     void setActivityColor(const QColor &);
+    void setIconName(const QString &);
 
     void focusTabTitleText();
     void focusRemoteTabTitleText();
