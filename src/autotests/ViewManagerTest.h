@@ -35,6 +35,7 @@ private Q_SLOTS:
     void testResetTabColorRestoresContainerColor();
     void testFullTabFillsTab_data();
     void testFullTabFillsTab();
+    void testScriptedTabColorCountsAsUserSet();
 
 private:
     std::unique_ptr<QTemporaryDir> m_testDir;

@@ -2433,7 +2433,11 @@ QColor Session::color() const
 
 void Session::setTabColor(const QString &colorName)
 {
-    setColor(QColor::fromString(colorName));
+    // Scripted colors (D-Bus) count as user-set: otherwise effectiveTabColor() drops them when
+    // ShowContainerTabColor is off. An empty or invalid name clears the color.
+    const QColor color = QColor::fromString(colorName);
+    tabColorSetByUser(color.isValid());
+    setColor(color);
 }
 
 QString Session::tabColor() const

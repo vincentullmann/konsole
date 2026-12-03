@@ -405,6 +405,29 @@ void ViewManagerTest::testResetTabColorRestoresContainerColor()
     QVERIFY(!session->isTabColorSetByUser());
 }
 
+void ViewManagerTest::testScriptedTabColorCountsAsUserSet()
+{
+    // The D-Bus setTabColor must survive ShowContainerTabColor=false, and an empty string clears it
+    auto mw = MainWindow();
+    mw.viewManager()->newSession(mw.viewManager()->defaultProfile(), m_testDir->path());
+    Session *session = mw.viewManager()->activeViewController()->session();
+    auto *viewContainer = mw.viewManager()->activeContainer();
+
+    KonsoleSettings::setShowContainerTabColor(false);
+    QSignalSpy colorSpy(viewContainer, &TabbedViewContainer::setColor);
+
+    session->setTabColor(QStringLiteral("#0064c8"));
+    QVERIFY(session->isTabColorSetByUser());
+    QVERIFY(!colorSpy.isEmpty());
+    QCOMPARE(colorSpy.last().at(1).value<QColor>(), QColor(0x00, 0x64, 0xc8));
+
+    session->setTabColor(QString());
+    QVERIFY(!session->isTabColorSetByUser());
+    QVERIFY(!session->color().isValid());
+
+    KonsoleSettings::setShowContainerTabColor(true);
+}
+
 void ViewManagerTest::testFullTabFillsTab_data()
 {
     QTest::addColumn<int>("colorStyle");
